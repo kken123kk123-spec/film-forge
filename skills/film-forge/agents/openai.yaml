@@ -1,0 +1,4 @@
+interface:
+  display_name: "Film Forge · 程序化电影"
+  short_description: "用代码创作电影级自然景观、星球与科学动画，逐镜检查并输出成片"
+  default_prompt: "请用 $film-forge 为我的主题设计镜头、制作原创配乐与程序化动画，并交付视频和可复现源码。"

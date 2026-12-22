@@ -1,0 +1,37 @@
+{
+  "fps": 60,
+  "music": "audio/score.wav",
+  "shots": [
+    {
+      "file": "dawn.mp4",
+      "frames": 150,
+      "name": "晨光"
+    },
+    {
+      "file": "summit.mp4",
+      "name": "雪岭与湖岸",
+      "frames": 660
+    },
+    {
+      "file": "flight.mp4",
+      "frames": 390,
+      "name": "飞行与星空",
+      "in": 60
+    },
+    {
+      "file": "dunes/dunes.mp4",
+      "frames": 150,
+      "name": "风纹"
+    },
+    {
+      "file": "coast/coast.mp4",
+      "frames": 150,
+      "name": "海浪"
+    },
+    {
+      "file": "return.mp4",
+      "frames": 300,
+      "name": "回到清晨"
+    }
+  ]
+}

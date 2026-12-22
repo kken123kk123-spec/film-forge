@@ -1,0 +1,123 @@
+// Columnar cliffs, stratified clouds and aerial perspective
+float pillar(P p,P x,float r,float h){
+ P u=(p-x)/r;float d=length(u);return h*max(0.,1.-sqrt(d)*.47-.18*d*d);
+}
+float land(Tex n,P p,int oct){
+ V z=V(p*.74,6.11);float w=sm(n,z*.5)-.5;
+ P q=p+P(w,sm(n,z*.52+11.)-.5)*.89;
+ float f=.53+.91*w+.19*sm(n,z*2.1);
+ float h=0.;float a=.61;
+ V v=V(q*.64,17.);
+ for(int i=0;i<oct;i++){
+  float j=abs(2.*sm(n,v)-1.);
+  h+=a*sq(1.-j);a*=.51;v.xy=rot(v.xy,.76)*2.09;v.z+=.61;
+ }
+ float path=ss(.43,2.2,abs(q.x-.75*sin(.34*p.y)));
+ float hills=(f*f*1.25+max(0.,h-.53)*1.25)*path;
+ hills+=pillar(q,P(-1.95,5.8),1.46,2.1)+pillar(q,P(2.55,8.6),1.35,2.28);
+ hills+=pillar(q,P(-2.7,10.),1.51,2.72)+pillar(q,P(1.56,14.5),1.16,2.3);
+ hills+=pillar(q,P(-.48,17.5),2.2,2.5);
+ return .12+.24*h+hills*(.54+.61*h)*.89;
+}
+float mist(Tex n,V p,float t,int oct){
+ V u=p*V(1.77,2.24,1.52)-V(t*.14,0,t*.08);
+ float a=.52,r=0;
+ for(int i=0;i<oct;i++){r+=a*(noise(n,u)-.5);u=spin(u)*2.08+3.;a*=.68;}
+ return ss(.59,.225,p.y-.486-r*2.14)*ss(1.68,.83,p.y);
+}
+float shadowLand(Tex n,V p,V l){
+ float a=1.,z=.013;
+ for(int i=0;i<21;i++){
+  V s=p+l*z;float r=s.y-land(n,s.xz,i<9?6:4);
+  a=min(a,12.*r/z);if(a<.005||s.y>3.52)break;
+  z+=.019+.39*z;
+ }
+ return sat(a);
+}
+V ridges(Tex n,P uv,float t,float height){
+ float k=sat((t-16.)/6.);
+ float turn=.65*sin(k*5.93+.3);
+ V ro=V(.76*sin(k*3.82+.47),3.41-1.48*ss(-.18,.82,k)+.4*ss(.83,1.1,k),k*11.2);
+ float pitch=-.541+.655*ss(.031,1.04,k);
+ V d=normalize(V(rot(uv,turn*.37-.052)*1.43,1.0));
+ d.yz=rot(d.yz,-pitch);d.xz=rot(d.xz,-.07+.17*k);
+ V sun=normalize(V(-.192,.178,1.));
+ float vis=length(d-sun);
+ V air=mix(V(.035,.155,.245),V(1.34,.526,.097),exp(-vis*4.1));
+ V bg=sunSky(d,sun,.71)+air*.22;
+ bg+=V(1.,.59,.20)*(.008/(.002+vis*vis)+8.*ss(.023,.022,vis));
+ if(d.y>0.){
+  V u=V(d.xz/(.1+d.y)*1.3-.12*t,4.3);
+  float h=fractal(n,u,6,.57);
+  bg=mix(bg,air*(1.+.52*h)+honey*.24,.67*ss(.02,.3,h));
+ }
+ V topo=V(.002,.006,.011);float reveal=ss(16.26,18.37,t);
+ float far=36.;float f=.026;bool hit=false;
+ if(d.y<.58){
+ for(int i=0;i<250;i++){
+  V p=ro+d*f;if(p.y>4.7&&d.y>0.)break;
+  float r=p.y-land(n,p.xz,6);
+  if(r<.001+f*.00044){hit=true;break;}
+  f+=max(.006+f*.0019,r*.137);
+  if(f>far)break;
+ }}
+ if(hit){
+  V p=ro+d*f;
+  if(t<18.75){
+   float a=p.y*7.5;
+   float w=clamp(.031+f*.0062,.03,.135);
+   float mainLine=ss(w*1.55,.0,abs(fract(a-.5)-.5));
+   float fineLine=ss(.05,.0,abs(fract(a*3.-.5)-.5));
+   float grid=ss(.025,.001,min(abs(fract(p.x*1.5)-.5),abs(fract(p.z*1.5)-.5)));
+   topo+=exp(-f*.111)*(V(.02,.36,.54)*(.12+.58*grid+.21*fineLine)+V(.53,1.41,1.51)*mainLine);
+  }
+  float e=.005+f*.0016;P x=P(e,0.);
+  float a=land(n,p.xz+x,8)-land(n,p.xz-x,8);
+  float b=land(n,p.xz+x.yx,8)-land(n,p.xz-x.yx,8);
+  V N=normalize(V(-a,2.*e,-b));
+  float light=sat(dot(sun,N));
+  float occ=ss(.46,2.4,p.y);
+  float sh=light>.0?shadowLand(n,p+V(0,.012,0),sun):0.;
+  float rocks=fractal(n,p*V(23.,4.,22.),5,.62);
+  float strata=fractal(n,V(p.x*1.5,p.y*65.,p.z*1.5)+1.41*rocks,4);
+  float snow=ss(2.16,3.04,p.y+rocks*.83)*ss(.45,.72,N.y+.22*rocks);
+  V mat=mix(V(.211,.161,.129)*(.79+rocks+strata),V(.95,.90,.81),snow);
+  V spec=V(1.0,.72,.37)*powp(sat(dot(reflect(d,N),sun)),11.)*.81;
+  V ambient=V(.067,.194,.301)*(.61+.39*N.y)*(.61+.39*occ);
+  float bounce=powp(sat(dot(N,normalize(V(-1.,.17,-.14)))),1.76);
+  ambient+=V(.51,.241,.080)*bounce*ss(.86,1.92,p.y)*(.45+.43*occ);
+  V col=mat*(ambient+V(2.4,1.18,.53)*light*sh)+spec*light*sh;
+  col+=V(.002,.004,.006);
+  float fog=exp(-.071*max(.0,f-.78));
+  bg=mix(air*.54,col,fog);
+ }else f=far;
+ if(d.y<-.0001){
+  float begin=max(.0,(ro.y-1.65)/max(.0001,-d.y));
+  float end=min(f,(ro.y-.16)/max(.0001,-d.y));
+  float ds=clamp((end-begin)/66.,.017,.16);
+  float tr=1.;V vol=0;
+  float j=hash(uv*height);
+  for(int i=0;i<72;i++){
+   float l=begin+(float(i)+j)*ds;
+   if(l>end||tr<.018)break;
+   V p=ro+d*l;
+   float rho=mist(n,p,t,7);if(rho<.001)continue;
+   float ld=mist(n,p+sun*.172,t,5)*.57+mist(n,p+sun*.55,t,4)*.43;
+   float scatter=.22+.57*ss(-.11,.74,rho-ld);
+   float shade=ss(.0,.39,p.y+.32-land(n,(p+sun*.99).xz,3))*.5+.5*ss(.0,.51,p.y+.78-land(n,(p+sun*2.24).xz,3));
+   float fade=exp(-rho*ds*6.3);
+   V cc=V(.018,.072,.128)*(.54+.46*ss(.44,1.28,p.y))+V(1.24,.625,.215)*scatter*shade*exp(-2.1*ld);
+   cc=mix(cc,air*.77,1.-exp(-l*.047));
+   vol+=cc*(1.-fade)*tr;tr*=fade;
+  }
+  bg=vol+bg*tr;
+ }
+ bg+=lens(P(d.x-sun.x,d.y-sun.y),.053*ss(.52,.0,vis));
+ if(t<18.75){
+    float z=reveal*1.72-.36-(uv.y*.83+uv.x*.36+.5)-.065*(noise(n,V(uv*19,1.))-.5);
+    float a=ss(-.14,.14,z);
+    if(hit)topo=mix(topo,V(.024,.10,.15)*exp(-.09*f)+topo,.51);
+    bg=mix(topo,bg,a)+exp(-abs(z)*32.)*(.085+.57*topo)*V(1.3,.71,.28);
+ }
+ return bg;
+}

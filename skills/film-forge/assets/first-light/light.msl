@@ -1,0 +1,125 @@
+struct Sun { V l,beam,fill,haze; float heat,mist,day; };
+Sun sunFor(float day){
+ float heat=1.-day;
+ return {normalize(V(-.94,.188+.55*day,-.19+.33*heat)),
+  mix(V(3.94,1.58,.52),V(2.27,2.05,1.76),day),
+  mix(V(.077,.156,.311),V(.195,.29,.42),day),
+  mix(V(.37,.44,.51),V(.38,.57,.76),day),heat,.021+.023*heat,day};
+}
+V sky(Tex n,V d,Sun s,float t){
+ float u=max(.0,d.y);
+ V zen=mix(V(.029,.11,.233),V(.054,.202,.416),s.day);
+ V hor=mix(V(2.16,.82,.279),V(.96,1.29,1.52),s.day);
+ V sky=mix(zen,hor,exp(-u*7.6));
+ sky+=honey*exp(-length(d-V(-.47,.29,.839))*4.)*s.heat*2.5;
+ V p=V((d.xz+.05)/(.16+u)*P(2.43,5.31)+P(FF_CLOUD_DRIFT*t,0),8.2);
+ float f=fractal(n,p,8,.56);
+ float c=ss(.04,.294,f)*ss(0.,.145,u);
+ V cc=mix(V(1.71,.848,.46),V(1.72,1.92,2.07),s.day);
+ return mix(sky,cc*(1.-.55*ss(.11,.29,f)),.76*c);
+}
+V shade(Tex n,Field rock,Field pine,V eye,V d,Sun s,float f,float t,bool woods,bool closeUp=false){
+ if(f>80.)return sky(n,d,s,t);
+ V p=eye+f*d;
+ float e=.00192+.00042*f;
+ P x=P(e,0);
+ float h0=rockH(rock,p.xz);
+ float dx=rockH(rock,p.xz+x)-rockH(rock,p.xz-x);
+ float dz=rockH(rock,p.xz+x.yx)-rockH(rock,p.xz-x.yx);
+ V N=normalize(V(-dx,2.*e,-dz));
+ float occ=sat(.70+.30*N.y);
+ float sh=shadow(rock,pine,p+V(0,.00055,0),s.l,woods);
+ float diff=sat(dot(N,s.l));
+ float r=fractal(n,p*V(13.,23.,13.),6,.59);
+ float q=fractal(n,p*V(146.,143.,150.),4,.59);
+ float fall=fractal(n,p*V(3.2,2.9,3.2),5,.56);
+ float snow=ss(.0,.17,p.y-FF_SNOWLINE+.67*fall+.36*r+.14*q)*ss(.334,.519,N.y+.14*r+.14*q+.212*(p.y-1.82));
+ V stone=mix(V(.064,.064,.068),V(.205,.188,.178),ss(-.21,.27,r+q+fall*.47));
+ if(closeUp){
+  V patch=p*V(60.,22.,64.);
+  float chisel=fractal(n,patch+V(0,0,q*.7),6,.596);
+  float seams=fractal(n,p*V(221.,95.,234.),5,.65);
+  float cracks=abs(fractal(n,V(p.x*47.,(p.y-.58*p.x+.35*p.z)*129.,p.z*45.),5,.62));
+  float flecks=ss(.07,.2,cracks)*.21+seams*.23;
+  float stable=N.y+.124*seams+.194*chisel+.11*fall+.16*r+min(.125,.113*(p.y-2.35));
+  snow*=ss(.23,.411,stable-flecks*.77);
+  diff=sat(diff+.09*chisel+.062*seams);
+  occ*=.95+.17*seams+.11*chisel;
+  stone*=.65+.55*chisel+seams;
+ }
+ float forest=ss(1.18,.52,p.y+.61*fall+.23*r)*ss(.39,.68,N.y)*ss(.0,.021,p.y);
+ V pineColor=mix(V(.018,.061,.035),V(.24,.226,.081),ss(.09,.375,fall+.4*r));
+ V mat=mix(stone,mix(pineColor,V(.095,.132,.062),.20),forest);
+ mat=mix(mat,V(1.05,1.08,1.13)*(.95+.17*r),snow);
+ // Granite weathering. Anisotropic noise and repeating fracture planes, all in world units.
+ float crag=ss(.08,.17,p.x)*ss(1.87,1.34,p.x)*ss(.88,1.13,p.z)*ss(3.63,3.18,p.z)*ss(.8,.51,N.y);
+ if(crag>.003){
+  V h=V(p.z+.224*p.y,p.y-.21*p.x,p.x-.27*p.y);
+  V a=h*V(23.,4.,24.);
+  float mineral=fractal(n,a,6,.61);
+  float dark=fractal(n,a*2.7,6,.6);
+  float chips=fractal(n,p*V(223.,123.,190.),5,.59);
+  float gr=fractal(n,h*V(89.,19.,99.),5,.62);
+  float vein=abs(fractal(n,V(h.x*14.,(h.y-.39*h.x)*31.,h.z*12.),6,.59));
+  float split=abs(fractal(n,h*V(21.,3.2,18.),5,.53));
+  float d1=ss(.032,.0023,vein);
+  float d2=ss(.045,.002,split);
+  float ao=(1.-.55*d1)*(1.-.66*d2)*ss(-.31,.06,gr+.29)*(.795+.61*chips+.48*gr);
+  float albedo=ss(-.18,.24,.43*r+.38*mineral+.62*dark+.57*gr+.2*q);
+  V grain=mix(V(.021,.024,.028),V(.265,.23,.191),albedo*.93);
+  grain=mix(grain,V(.13,.14,.14),.38*ss(.03,.24,mineral));
+  float moss=ss(.51,.03,p.y)*ss(-.06,.134,dark+fall*.34+.43*N.y-.25);
+  grain=mix(grain,V(.028,.056,.017)*(.71+chips),moss);
+  float d4=fractal(n,V(h.x*119.,h.y*14.,h.z*87.),6,.57);
+  float spots=fractal(n,p*V(458.,294.,637.),4,.65);
+  float layer=fractal(n,V(h.x*67.,(h.y-h.x*.264)*246.,h.z*74.),4,.62);
+  grain*=.88+.7*d4+.72*spots+.35*layer;
+  grain+=V(.09,.087,.08)*ss(.12,.24,layer+.1*gr)*ss(-.03,.19,d4);
+  grain*=mix(.45,1.,ss(.001,.019,p.y));
+  mat=mix(mat,grain*ao,crag);
+  V noiseN=normalize(N+V(dark,gr,2.*chips)*.46);
+  V sunSide=normalize(mix(s.l,V(-.541,.446,.693),.78));
+  float edgeLight=shadow(rock,pine,p+V(0,.0015,0),sunSide,false);
+  float natural=sat(dot(noiseN,sunSide));
+  diff=mix(diff,.116+.221*diff+1.11*natural*edgeLight+.13*layer,crag);
+  sh=mix(sh,1.,crag);
+ }
+ mat*=mix(.71,1.,ss(1.18,1.69,p.y));
+ V col=mat*(s.fill*occ*(.71+.29*N.y)+s.beam*sh*diff);
+ if(woods&&plants(pine,p.xz).w>.04&&h0+.00044<p.y&&p.z<4.89&&abs(p.x)<2.84){
+  float4 pin=plants(pine,p.xz);
+  P dx=P(.00084,0.);
+  float a=plants(pine,p.xz+dx).x-plants(pine,p.xz-dx).x;
+  float b=plants(pine,p.xz+dx.yx).x-plants(pine,p.xz-dx.yx).x;
+  V N=normalize(V(-a,.00165,-b));
+  float direct=sat(dot(N,s.l));
+  V m=mix(V(.035,.075,.047),V(.282,.114,.031),pin.z);
+  m*=(.33+.68*pin.w)*(.71+.36*ss(-.18,.21,fall));
+  float br=fractal(n,p*V(630.,1242.,644.),4,.71);
+  float fine=fractal(n,p*V(1615.,3245.,1572.),3,.67);
+  float twig=ss(-.21,.34,br+fine+.16*pin.y);
+  float needles=.21+1.25*twig+.34*ss(.5,.85,noise(n,p*511.));
+  col=m*(s.fill*(.119+.83*pin.y)+s.beam*sh*(.16+.74*direct))*(.67+.73*q)*needles;
+ }
+ float tide=ss(.0185,-.0008,p.y+.010*q);
+ col*=mix(1.,.174+.13*r,tide);
+ if(t>2.5&&t<17.67&&!closeUp){
+  float mids=ss(2.,6.1,f)*(1.-ss(16.44,17.65,t));
+  col*=1.-snow*.181*(1.-s.heat);
+  col=mix(col,V(.117,.159,.227),.079*mids);
+  col=mix(col,V(dot(col,V(.24,.67,.09))),.105*mids);
+ }
+ float fog=1.-exp(-s.mist*f*(1.14-.68*ss(.09,2.92,p.y)));
+ col=mix(col,s.haze*.341,fog);
+ float haze=ss(1.6,6.8,f)*ss(1.36,.09,p.y)*(.21+.19*s.heat);
+ col=mix(col,mix(V(.099,.164,.206),V(.484,.297,.151),s.heat*ss(.3,-.46,d.x)),haze*ss(0.,.38,s.haze.x));
+ return col;
+}
+V study(Field rock,Field pine,P uv){
+ P xz=uv*P(6,6)+P(0,2.);
+ float h=rockH(rock,xz);
+ V col=h<0?V(.02,.22,.29):V(.04,.14,.035)*(.32+5*h);
+ if(abs(xz.x)<.015||abs(xz.y)<.015)col+=V(.6,0,0);
+ if(abs(fract(xz.x)-.5)>.496||abs(fract(xz.y)-.5)>.496)col+=V(.1);
+ return col;
+}

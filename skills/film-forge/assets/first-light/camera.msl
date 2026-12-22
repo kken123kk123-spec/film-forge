@@ -1,0 +1,227 @@
+float band(float x,float w){
+ float a=abs(fract(x+.5)-.5);
+ return ss(w,w*.35,a);
+}
+V topography(V p,float f,bool ground){
+ float w=min(.264,.029+.011*f);
+ float fine=band(p.y*27.,w);
+ float major=band(p.y*9.,w*.82);
+ float mesh=max(band(p.x*6.,w*.39),band(p.z*6.,w*.61));
+ float z=ss(.75,1.6,p.y);
+ V ink=mix(V(.047,.587,.64),V(.39,.912,1.02),z);
+ V base=V(.0028,.009,.015);
+ return base+(ground?ink*(.28*fine+.91*major+.29*mesh):V(.015,.251,.287)*mesh*.76)*exp(-f*.056);
+}
+float lineAdvance(float t,float at,float span,float x){
+ float k=ss(at,at+span,t);
+ return ss(-.045,.045,k*1.14-.07-x);
+}
+V photo(Tex n,Field rock,Field pine,P uv,float t,float res,int mode){
+ // 150 frames of companion footage: snow at first light, then a top-down shoreline.
+ bool cutaways=mode==3;
+ float clipTime=t;
+ if(cutaways){
+  t=t<1.25?3.3+t:7.5+(t-1.25);
+  mode=2;
+ }
+ bool beauty=(t<2.5||t>=25.||mode==1||mode==2);
+ float end=ss(25.,30.1,t);
+ float a=sat((t-2.5)/12.5);
+ V eye=V(-.075+a*.14,.155-.052*a,-.464+.622*a);
+ float pitch=.058+.033*a;
+ float yaw=.002;
+ float roll=0.;
+ float focal=1.16-.045*a;
+ // C1 camera path: cross the water, enter the granite couloir, turn out, then lift.
+ if(t>=11.5&&t<20.&&mode!=2){
+   // Ease into a faster vertical pass, without changing the shutter clock or terrain.
+   float pathTime=t+.214*(ss(14.98,16.24,t)-.48*ss(13.94,14.97,t)-.52*ss(16.26,17.65,t));
+   float a0=ss(11.65,14.42,pathTime);
+   float a1=ss(13.39,15.57,pathTime);
+   float a2=ss(15.02,16.77,pathTime);
+   float a3=ss(16.01,19.75,pathTime);
+   float a4=ss(16.66,19.72,pathTime);
+   float dir=ss(13.41,15.97,pathTime);
+   float lift=ss(15.33,17.20,pathTime);
+   eye.x+=.081*a1+.456*ss(15.16,16.81,pathTime)-.984*a3;
+   eye.y+=-.074*a0+.119*a1+.864*lift+.476*a4;
+   eye.z+=.428*a0+.647*a1+.9*a2+2.987*a3;
+   pitch+=-.067*a0+.062*a1+.114*ss(15.53,16.52,pathTime)+.09*a3;
+   yaw+=.344*dir-.521*ss(16.22,17.70,pathTime)+.16*a4;
+   roll+=-.116*sin(PI*ss(12.55,15.81,pathTime))+.222*sin(PI*ss(15.34,18.13,pathTime));
+   focal+=.155*dir-.424*a3;
+ }
+ if(t<2.5){eye=V(-.163+.067*t,.094-.017*t,-.113+.161*t);pitch=.099-.016*t;roll=.013-.008*t;yaw=.042-.019*t;focal=1.199;}
+ // Poster cameras. The reflection traces the same terrain as the upper half.
+ if(mode==5||mode==6){pitch=.085;roll=.0;yaw=-.028;focal=1.234;}
+ if(t>=25.){eye=V(.152-.176*end,.046+.061*end,-.12+.58*end);pitch=.022+.043*end;roll=.0;yaw=-.073+.083*end;focal=1.14+.113*end;}
+ // Two independent nature inserts at frames 150–809 for the wordless film.
+ if(mode==2&&t>=2.5&&t<7.5){
+  float k=(t-2.5)*.2;
+  eye=V(-1.5+1.94*k,1.82+.49*k,4.36+.565*k);
+  yaw=.224-.370*k;pitch=.252-.018*k;roll=-.017+.031*k;focal=.415+.064*k;
+ }
+ if(mode==2&&t>=7.5&&t<13.5){
+  float k=(t-7.5)/6.;
+  eye=V(.31-.68*k,.65-.247*k,1.077+1.13*k);
+  yaw=.234-.47*k;pitch=-1.327+.983*k;roll=-.315+.54*k;focal=1.44;
+ }
+ if(cutaways&&clipTime>=1.25){
+  float k=(clipTime-1.25)*.8;
+  eye=V(.245-.131*k,.398+.068*k,1.24+.321*k);
+  yaw=.25-.21*k;pitch=-1.461+.061*k;roll=-.36+.24*k;focal=1.335;
+ }
+ V d=normalize(V(rot(uv,roll)*focal,1.));d.yz=rot(d.yz,-pitch);d.xz=rot(d.xz,-yaw);
+ float day=t<2.5?.065+.085*t:(t>=25.?.005+.43*end:.861-.861*ss(15.11,17.97,t));
+ float night=t<25.?ss(18.,19.1,t):0.;
+ float light=beauty?1.:ss(6.,7.0,t);
+ float hue=beauty?1.:lineAdvance(t,7.48,1.18,.5-uv.y+.042*sin(uv.x*15.));
+ float raw=beauty?1.:lineAdvance(t,4.25,.88,uv.x+.5+.03*sin(uv.y*8.1));
+ float trees=beauty?1.:lineAdvance(t,9.35,1.32,.5-uv.x+.02*sin(12.*uv.y));
+ float lake=beauty?1.:max(.32*ss(8.05,9.91,t),lineAdvance(t,11.59,1.16,.5+uv.y));
+ float air=beauty?1.:ss(11.44,12.77,t);
+ float moisture=t<2.5?.54:(t>=25.?.81-.53*end:.39);
+ if(mode==1){day=.33;night=.0;}
+ if(mode==2){
+  day=t<7.5?.047+.35*ss(2.5,8.1,t):.687;
+  moisture=.12;
+ }
+ moisture*=FF_MIST;
+ Sun s=sunFor(day);
+ s.l=normalize(mix(V(-.954,.277,.08),s.l,beauty?1.:ss(7.46,8.67,t)));
+ s.beam=mix(s.beam,V(.335,.504,.872),night);
+ s.fill=mix(s.fill,V(.041,.083,.169),night);
+ s.haze=mix(s.haze,V(.012,.034,.095),night);
+ bool woods=trees>.01;
+ float wet=d.y<0.? -eye.y/d.y:90.;
+ float f=trace(rock,pine,eye,d,wet,woods);
+ bool mountain=f<80.&&f<wet;
+ bool water=!mountain&&wet<23.;
+ bool above=!mountain&&!water;
+ V p=eye+min(f,wet)*d;
+ V wire=above?V(.002,.007,.012):topography(p,min(f,wet),mountain);
+ if(raw<=.0001)return wire;
+ V col=0,clay=0;
+ V sky0=mix(V(.232,.274,.303),V(.089,.135,.183),d.y);
+ if(above){
+  col=mix(sky0,sky(n,d,s,t),air);
+  if(night>.0)col=mix(col,celestial(n,d,res),night);
+  clay=sky0;
+ }else if(mountain){
+  float e=.0022+.00043*f;P v=P(e,0);
+  V N=normalize(V(rockH(rock,p.xz-v)-rockH(rock,p.xz+v),2.*e,rockH(rock,p.xz-v.yx)-rockH(rock,p.xz+v.yx)));
+  float local=ss(4.3,1.24,f)*ss(.08,.31,p.x);
+  if(local>.001){
+   P r=P(.023,0.);
+   V n2=normalize(V(rockH(rock,p.xz-r)-rockH(rock,p.xz+r),r.x*2.,rockH(rock,p.xz-r.yx)-rockH(rock,p.xz+r.yx)));
+   N=normalize(mix(N,n2,local*.67));
+  }
+  float sculpt=.033+.217*sat(dot(normalize(V(-.62,.57,-.49)),N))+.035*N.y;
+  clay=mix(V(sculpt)*V(.99,1.,1.018),V(.022,.043,.083)*(.58+.45*N.y)+V(.578,.551,.503)*powp(sat(dot(N,s.l)),1.42)*shadow(rock,pine,p+V(0,.0005,0),s.l,false)*(.97-.31*local)+V(.019,.024,.036)*local,light);
+  float edge=ss(5.61,1.05,f);
+  float ao=ss(-.45,.77,N.y);
+  clay*=mix(1.,.44+.27*ao,edge)*(.71+.29*ao)*(.72+.28*ss(0.,.19,p.y));
+  clay=mix(clay,.64*sky0,ss(4.,12.,f)*(.18-.07*light));
+  if(hue>.0001)col=shade(n,rock,pine,eye,d,s,f,t,woods,mode==2&&t<7.5);
+ }else{
+  clay=mix(V(.068,.083,.112),V(.235,.267,.296),exp(-7.*abs(d.y)));
+  clay*=1.-.61*light;
+  col=mix(clay,V(.013,.099,.128)*(.33+.37*ss(.0,-.5,d.y)),ss(7.94,9.72,t));
+  if(lake>.001){
+   V ref=V(d.x,-d.y,d.z);
+   float gust=ss(-.31,.24,fractal(n,V(p.xz*4.,t*.31),4));
+   float w=(mode==5?.25:mode==6?.118:1.)*FF_LAKE_WIND*(.0178*ss(1.84,.02,wet)+.0021)*(.47+.84*gust)*(t>=25.?.54:1.);
+   ref=normalize(ref+V(fractal(n,p*V(59.,3.,178.)+V(t*.41,0,t*1.2),4),fractal(n,p*V(61.,3.,142.)-V(t*.34,0,t*.87),4),0)*w);
+   float q=trace(rock,pine,p,ref,23.,true);
+   V base=shade(n,rock,pine,p,ref,s,q,t,true);
+   base=vapor(n,p,ref,q,s,t,base,moisture*(1.-night));
+   if(night>.0&&q>80.)base=mix(base,celestial(n,ref,res),night);
+   float fres=.181+.715*powp(1.+d.y,4.);
+   V waterCol=V(.001,.126,.135)*(.42+.57*s.day)*(1.-.95*night);
+   if(mode==2){
+    float shoal=ss(-.075,.002,rockH(rock,p.xz));
+    float mud=fractal(n,p*V(48.,4.,48.),6,.62);
+    float deep=ss(-.6,.37,fractal(n,p*V(3.,1.,3.),6)+.19*mud);
+    float chop=fractal(n,p*V(78.,5.,265.)+V(.2*t,0.,.6*t),5);
+    fres=(.059+.71*powp(1.+d.y,3.45))*(1.+chop*.42);
+    waterCol=mix(V(.002,.054,.079),V(.001,.174,.167),.18+.6*deep)+V(.062,.223,.159)*shoal*shoal*(.53+mud);
+    waterCol*=.82+.09*chop+.15*shadow(rock,pine,p+V(0,.0003,0),s.l,true);
+   }
+   V reflected=base*fres+waterCol*(1.-fres);
+   if(mode==5||mode==6){
+     V pr=p+min(q,23.)*ref;
+     float line=0.;
+     if(q<22.99){
+        float fw=min(.21,.037+.012*q);
+        line=(.45*band(pr.y*16.,fw)+band(pr.y*8.,fw*.87)+max(band(pr.x*5.,fw*.7),band(pr.z*5.,fw*.7))*.085);
+     }
+     float surf=max(band(p.x*14.,.011),band(p.z*14.,.014));
+     V bright=mode==5?V(.88,.53,.225):V(.19,.826,.922);
+     float a=ss(-.09,-.27,d.y);
+     V chart=V(.0026,.016,.026)+bright*(line*.79+.023*surf);
+     reflected=mix(reflected,chart,a*(mode==5?.944:.97));
+   }
+   if(!beauty)reflected=mix(reflected,V(dot(reflected,V(.23,.65,.12))),.092)*.86;
+   col=mix(col,reflected,lake);
+  }
+ }
+ if(!above)col=vapor(n,eye,d,min(f,wet),s,t,col,air*moisture*(1.-night));
+ if(night>.0&&!above)col*=1.-.15*night;
+ V beautyCol=mix(clay,col,hue);
+ if(mode==2&&t<7.5){
+  // Wisps of windblown snow crossing the foreground saddle.
+  float c=0.;
+  for(int j=0;j<10;j++){
+   float z=1.8+float(j)*.264;
+   if(z>f)break;
+   V point=eye+d*z;
+   float h=point.y-2.16+.18*point.x;
+   V wind=point*V(2.3,8.,3.1)-V(t*.271,.08*t,0.);
+   float a=fractal(n,wind,5,.59);
+   c+=ss(-.025,.247,a)*exp(-h*h*11.)*.061;
+  }
+  beautyCol=mix(beautyCol,V(.75,.617,.595),c);
+ }
+ // A compressed sunset in world space. Geometry occludes the disk.
+ if(t>16.56&&t<19.4){
+  float shift=ss(16.58,17.91,t)*(1.-ss(18.31,19.12,t));
+  V solar=normalize(V(-.287,.595-.486*ss(16.66,19.28,t),1.));
+  float sep=length(d-solar);
+  float disc=ss(.0232,.0218,sep);
+  float core=exp(-sq(sep*18.5));
+  float corona=exp(-sep*8.75);
+  float burn=ss(16.86,17.71,t)*(1.-ss(17.81,17.97,t));
+  if(above){
+   float streaks=fractal(n,V(d.x*8.+.21*t,d.y*48.,11.93),6,.56);
+   V hot=mix(V(1.11,.272,.078),V(1.35,.60,.176),sat(1.23-2.5*sep));
+   V cold=mix(V(.318,.116,.124),V(.035,.039,.142),sat(1.9*(d.y-solar.y)));
+   V air=mix(cold,hot,exp(-abs(d.y-solar.y)*6.)*(.52+.54*corona));
+   air*=.96+.78*streaks;
+   air+=V(1.61,.659,.115)*corona+V(4.,1.7,.46)*core;
+   air+=V(16.,11.,5.)*disc*burn;
+   beautyCol=mix(beautyCol,air,shift*.97);
+  }else{
+   beautyCol*=mix(V(1.),V(.71,.45,.42),shift);
+   beautyCol+=V(1.,.337,.094)*.89*corona*burn*ss(.163,.0,sep)*ss(1.75,3.19,p.y);
+  }
+  beautyCol+=V(1.,.329,.077)*corona*(.438*burn+.034*shift);
+  float rim=ss(17.50,17.76,t)*(1.-ss(17.80,17.91,t));
+  P axis=d.xy-solar.xy;
+  float ray=exp(-abs(axis.y)*1090.-abs(axis.x)*14.)+.46*exp(-abs(axis.x)*714.-abs(axis.y)*19.);
+  beautyCol+=V(.76,.367,.09)*ray*rim;
+  if(!above)beautyCol+=V(.054,.012,.004)*shift*ss(2.2,3.55,p.y);
+
+ }
+ if(beauty){
+  float dist=length(d-V(-.443,.245,.849));
+  beautyCol+=V(1.,.40,.103)*(.012/(.021+dist*dist))*s.heat;
+ }
+ if(cutaways&&clipTime<1.25){
+  float rise=ss(-.21,.99,clipTime);
+  float line=ss(-.19,.13,(above?3.33:p.y)-3.35+rise*1.89);
+  float blue=(.11+.54*rise);
+  beautyCol*=mix(V(.037,.084,.223),V(1.12,.84,.65),blue*.36+line*rise*.64);
+  beautyCol+=V(.17,.057,.016)*line*rise*(1.-rise);
+ }
+ return mix(wire,beautyCol,raw);
+}

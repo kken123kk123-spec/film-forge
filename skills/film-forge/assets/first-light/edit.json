@@ -1,0 +1,50 @@
+{
+  "fps": 60,
+  "music": "audio/score.wav",
+  "shots": [
+    {
+      "file": "dawn.mp4",
+      "frames": 150,
+      "name": "晨光"
+    },
+    {
+      "file": "build.mp4",
+      "frames": 600,
+      "name": "地形、侧光和林岸"
+    },
+    {
+      "file": "flight.mp4",
+      "frames": 450,
+      "name": "沿崖爬升，日落星空"
+    },
+    {
+      "file": "inserts.mp4",
+      "name": "雪脊",
+      "frames": 75,
+      "in": 0
+    },
+    {
+      "file": "dunes/dunes.mp4",
+      "name": "沙脊",
+      "frames": 75,
+      "in": 37
+    },
+    {
+      "file": "coast/coast.mp4",
+      "name": "浪脊",
+      "frames": 75,
+      "in": 31
+    },
+    {
+      "file": "inserts.mp4",
+      "name": "秋林与浅滩",
+      "frames": 75,
+      "in": 75
+    },
+    {
+      "file": "return.mp4",
+      "frames": 300,
+      "name": "回到清晨"
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+// Wind waves. Every octave displaces the sample for the next one.
+float sea(P p,float t,int oct) {
+ P d=P(.72,.69);float freq=.48,a=.54,h=0.;
+ for(int i=0;i<oct;i++){
+  float phase=dot(p,d)*freq+t*sqrt(9.81*freq)+float(i)*3.39;
+  float s=exp(1.24*(sin(phase)-1.));h+=a*(s-.412);
+  p-=d*cos(phase)*(.46*s+.11)*a;
+  d=P(-.748*d.x+.664*d.y,-.664*d.x-.748*d.y);d.y=abs(d.y);
+  if(i%3==2)d.x=-d.x;
+  freq*=1.56;a*=.633;
+ }return h;
+}
+float seaHit(V ro,V d,float t){
+ float lo=min(600.,max(0.,(ro.y-1.12)/(-d.y)));float hi=min(600.,(ro.y+.91)/(-d.y));
+ float f=lo,j=0.;
+ for(int i=0;i<74;i++){
+  V p=ro+d*f;j=p.y-sea(p.xz,t,8);if(j<.002+f*.00021||f>hi)break;
+  f+=j/(.59-d.y*.82)+.0012;
+ }
+ for(int i=0;i<4;i++){V p=ro+d*f;float r=p.y-sea(p.xz,t,11);f+=r/(.49-d.y);}
+ return clamp(f,lo,hi);
+}
+V sunSky(V d,V sun,float dawn){
+ float u=max(.0,d.y); float v=length(d-sun);
+ V warm=mix(V(1.2,.38,.085),V(1.44,.43,.087),dawn);
+ V zen=mix(V(.0008,.007,.018),V(.003,.024,.062),dawn);
+ V mid=mix(V(.012,.068,.117),V(.095,.24,.34),dawn);
+ V light=mix(mid,warm,sat(1.-v*.93)*(.29+.69*dawn));
+ V c=mix(zen,mid,exp(-u*8.1));
+ c+=light*exp(-u*22.)*(.60+1.0*dawn);
+ c+=(warm*.008/(.0027+v*v)+pale*.055*exp(-v*5.5))*(.082+.95*dawn);
+ return c;
+}
+V skySea(Tex n,V d,V sun,V center,float dist,float theta,float beta,float tm,float height,float dawn,bool direct){
+ float u=max(.0,d.y);float v=length(d-sun);
+ V c=sunSky(d,sun,dawn);
+ V sp=V(0);if(direct)sp=stars(n,d,height)*.81;
+ V l=V(.87,-.49,.48);
+ V planet=systemView(n,d,center,dist,theta,beta,l,sp,tm,height);
+ float occ=ss(.987,1.006,length(cross(d,center))*dist);
+ float tr=(1.-exp(-u*18.))*(1.-.33*dawn);
+ c+=planet*tr*mix(V(.57,.92,1.05),V(.96,.83,.71),dawn);
+ c+=pale*(.16+dawn*16.)*ss(.012,.010,v)*occ;
+ c+=honey*(.27+1.22*dawn)*exp(-v*51.)*occ;
+ if(u>.001&&direct){
+  V q=V(d.xz/(.144+u)*2.3+P(.13*tm,0),8.);
+  q.x*=.92;q.y*=.77;
+  float f=fractal(n,q,7,.57);
+  float cloud=ss(.035,.31,f)*(.38+.62*exp(-u*6.))*ss(.46,.086,u)*ss(.001,.018,u);
+  float edge=ss(-.04,.11,f-fractal(n,q+V(.0,.086,.05),5,.59));
+  V sunlit=V(.89,.495,.205)*(.22+1.56*dawn);
+  V cc=mix(V(.021,.039,.066)*(.84+dawn),sunlit,(.10+.82*edge)*exp(-v*2.7));
+  c=mix(c,cc+V(.006,.016,.02),cloud*.87);
+ }
+ return c;
+}
+V ocean(Tex n,P uv,float t,float height,bool first){
+ float k=first?t/4.:(t-22.)/6.;
+ float rise=first?0.:ss(.06,.78,k);
+ float dawn=first?.008:.05+.91*rise;
+ float roll=first?.004-.012*k:.019*cos(PI*k);
+ float pitch=first?.063+.058*ss(-.15,1.2,k):-.164+.32*ss(-.15,.94,k);
+ V d=normalize(V(rot(uv,roll)*(first?1.16:1.22),1));
+ d.yz=rot(d.yz,-pitch);
+ V ro=V(first?t*.7:1.4*k,(first?1.29+2.3*k:4.15-2.96*ss(0,.57,k)+4.2*ss(.57,1.31,k))+.07*sin(t*2.),t*(first?2.64:3.24));
+ V center=normalize(first?V(-.061+.052*k,.245,.98):V(-.089+.043*k,.315,1.));
+ float dist=first?3.65+.45*k:3.72+.43*k;
+ float theta=first?.545-.15*k:-.61+.195*k;
+ float beta=first?.255:.182;
+ V sun=normalize(first?V(.176-.033*k,.049+.022*k,1.):V(.075+.096*k,.007+.096*rise,1.));
+ float tm=t*.94;
+ V col=0;float v=length(d-sun);
+ if(d.y>0.){
+  col=skySea(n,d,sun,center,dist,theta,beta,tm,height,dawn,true);
+  // Successive silhouettes seen through a longer column of haze.
+  for(int i=0;i<4;i++){
+   float x=d.x/d.z;V z=V((x+float(i)*5.+ro.x*.00024)*19.,42.+i,ro.z*.00071);
+   float j=fractal(n,z,7,.6);
+   float h=.0025+(.024+.071*ss(.07,.43,abs(x+.08)))*(.94+2.5*j)*(1.-.16*i);
+   h*=.6+.64*sm(n,z*.29);
+   V tint=mix(V(.015,.052,.071),honey*(.48+1.1*dawn),exp(-v*5.));
+   V ridge=mix(tint,V(.003,.012,.018),.21+.22*i);
+   float rough=fractal(n,V(x*105.,d.y*19.,6.+i),5);
+   float slope=fractal(n,z+V(.044,0.,0.),6,.60)-j;
+   ridge*=.92+.18*ss(-.07,.08,slope);
+   ridge+=pale*ss(.028,.115,slope)*(.021+.041*dawn)*ss(.03,.14,d.y);
+   ridge+=rough*V(.043,.044,.041)*(1.-.17*i)*ss(0.,h,d.y);
+   col=mix(col,max(V(.0001),ridge),ss(h+.00042,h-.00042,d.y));
+  }
+  if(first){
+   for(int i=0;i<3;i++){
+    float s=t-.49-1.04*i;
+    P pos=P(.19-.225*i,.59-.041*i)+P(-.24,-.4)*s;
+    P q=rot(d.xy-pos,2.111);
+    float line=exp(-sq(q.y/.00054))*ss(-.102,0.,q.x)*ss(.0008,.0,q.x);
+    col+=(pale*line+V(.47,.86,1)*exp(-length(q)*1040.)*6.)*ss(-.12,.21,s)*ss(.94,.41,s)*3.;
+   }
+  }
+  col+=lens(P(d.x-sun.x,d.y-sun.y),(.008+.27*dawn)*ss(-.01,.076,d.y));
+ }else{
+  float f=seaHit(ro,d,tm);V p=ro+d*f;
+  float ep=.0068+min(.27,2.04*f/height);
+  P a=P(ep,0.);
+  float ux=sea(p.xz+a,tm,13)-sea(p.xz-a,tm,13);
+  float uz=sea(p.xz+a.yx,tm,13)-sea(p.xz-a.yx,tm,13);
+  V N=normalize(V(-ux,2.*ep,-uz));V R=reflect(d,N);R.y=max(.001,R.y);
+  float facing=sat(dot(-d,N)); float fres=.046+.91*pow(1.-facing,4.1);
+  V refl=skySea(n,normalize(R),sun,center,dist,theta,beta,tm,height,dawn,false);
+  float v=length(R-sun);
+  float spec=exp(-sat(v)*sat(v)*290.);
+  refl+=V(1.,.47,.125)*(dawn+.07)*(spec*5.+.07/(.014+v*v));
+  float a1=ss(-.27,.51,p.y);
+  float glint=powp(sat(dot(R,normalize(V(-.24,.41,1.)))),10.);
+  V base=V(.001,.009,.023)+V(.005,.13,.126)*a1*(.11+glint*.28+.17*dawn);
+  col=mix(base,refl,fres);
+  V q=V(p.xz*1.45+P(.21,.84)*tm,tm*.17);
+  float foam=fractal(n,q,5,.64);
+  float pin=ss(.03,.35,foam+.34*fractal(n,q*6.,3));
+  float crest=ss(.08,.57,p.y+foam*.34);
+  float ribbons=powp(1.-sat(31.*abs(foam+.03)),2.)*ss(-.11,.45,p.y);
+  col+=V(.004,.86,1.13)*((.052+.59*pin)*crest+.77*ribbons)*(.99-.86*dawn)*(1.-fres*.62);
+  col+=V(.18,.82,1.)*powp(sm(n,q*18.),8.)*(crest*2.9+pin*.84)*ss(51.,7.,f);
+  float air=1.-exp(-f*.0056);
+  col=mix(col,sunSky(normalize(V(d.x,.014,d.z)),sun,dawn)*.56,air);
+ }
+ // Broken basalt stacks and their reflections.
+ if(abs(d.x)>.11&&d.y>-.225&&d.y<.24){
+  for(int i=0;i<3;i++){
+   float x=d.x/d.z;
+
+   float dir=x>0.?1.:-1.;
+   float pos=(first?.234:.273)+.095*i+(first?.008:.045)*k;
+   if(dir>0.)pos+=.052;
+   P u=P(x*dir-pos,d.y-.001);
+   float sway=sin(18.*x+float(i)*20.);
+   float a=abs(u.x);
+   float b=fractal(n,V(x*82.,8.+float(i),7.5),5,.64);
+   float w=(i==0?.025:.082);
+   float h=(.041+.069*i+.018*sway)*ss(w,.36*w,a)+b*.024;
+   if(h<=.003||a>w)continue;
+   bool mirror=u.y<0.;
+   float y=u.y;
+   if(mirror){
+    V qq=V(d.x*134.,d.y*863.,.64*t);
+    y=-y+.071*fractal(n,qq,3,.63);
+   }
+   if(y>h)continue;
+   V q=V(x*137.,y*48.,float(i)*16.41);
+   float j=fractal(n,q,6,.65);float dip=ss(.018,.07,j-fractal(n,q-V(.125*dir,.012,0),5,.64));
+   V base=V(.002,.007,.012)+ice*(.013+.014*j);
+   V cliff=base+mix(ice,honey,.35+.56*dawn)*(.003+.059*dawn)*dip*ss(.002,.051,y)*(.4+.61*ss(-.13,.22,j));
+   float op=ss(h,h-.001,y)*ss(w,w*.71,a)*ss(.0,.004,abs(u.y));
+   if(mirror)op*=.78*ss(-.102,.0,u.y)*ss(-.14,.035,y);
+   col=mix(col,cliff,op);
+  }
+ }
+ return col;
+}

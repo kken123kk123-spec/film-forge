@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.mp4
+*.wav
+preview/
+outdoors/
+membrane.png

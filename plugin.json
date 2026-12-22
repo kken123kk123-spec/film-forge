@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "film-forge",
+  "version": "1.3.0",
+  "description": "Create procedural short films, animated landscapes and scientific visualizations with reproducible local renderers, sound synthesis, editing and quality checks."
+}

@@ -1,0 +1,12 @@
+{
+  "fps": 30,
+  "music": "audio/score.wav",
+  "shots": [
+    {"file":"sea.mp4", "frames":120, "name":"潮起"},
+    {"file":"dust/dust.mp4", "frames":180, "name":"聚尘"},
+    {"file":"orbit.mp4", "frames":180, "name":"成环"},
+    {"file":"peaks.mp4", "frames":180, "name":"越岭"},
+    {"file":"dawn.mp4", "frames":180, "name":"初照"},
+    {"file":"coda.mp4", "frames":120, "name":"回望"}
+  ]
+}

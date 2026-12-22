@@ -1,0 +1,43 @@
+// Advect strata of cloud in world space and integrate to the first surface.
+V vapor(Tex n,V eye,V d,float f,Sun s,float t,V col,float den) {
+ if(den<=0.||f<.24)return col;
+ V fog=0;float tr=1.;
+ float end=min(5.1,f);
+ float start=.2;
+ if(d.y<-.01)end=min(end,(eye.y+.065)/(-d.y));
+ if(d.y>.01)end=min(end,(.35-eye.y)/d.y);
+ if(end<=start)return col;
+ float ds=(end-start)/22.;
+ for(int i=0;i<22;i++){
+  float z=start+ds*(float(i)+.5);
+  V p=eye+d*z;
+  if(p.y<-.001||p.y>.38)continue;
+  V q=V((p.x-.016*t)*3.65,p.y*21.,p.z*2.3+.017*t);
+  float a=noise(n,q)*.51+noise(n,spin(q)*2.1)*.24+noise(n,q*4.32)*.158+noise(n,spin(q)*8.52)*.092;
+  float h=ss(.21,.018,p.y)*ss(-.002,.054,p.y+.026);
+  float d0=ss(.8,2.81,z)*(.42+.58*ss(.39,.63,a));
+  float density=ss(.33,.66,a)*h*d0*den;
+  V tint=mix(V(.44,.57,.65),V(1.15,.625,.307),s.heat*ss(.42,-.36,p.x/(z+.4)));
+  float opacity=1.-exp(-ds*density*1.78);
+  fog+=tint*opacity*tr*(.49+.35*ss(.12,.54,a));
+  tr*=1.-opacity;
+ }
+ return col*tr+fog;
+}
+V celestial(Tex n,V d,float res){
+ V sky=mix(V(.0035,.008,.042),V(.071,.107,.18),exp(-d.y*6.8));
+ P xz=d.xy/max(.1,d.z);
+ P q=rot(xz,-.87);q.y-=.21;
+ float amber=exp(-sq((q.y+.14)*4.2));
+ float gas=fractal(n,V(q*P(4.,12.),24.9),7,.64);
+ float line=exp(-sq(q.y*6.9));
+ sky+=line*V(.101,.103,.163)*powp(ss(-.22,.42,gas),1.9)+amber*V(.025,.017,.015)*ss(-.3,.3,gas);
+ for(int i=0;i<3;i++){
+  float g=55.*pow(2.16f,float(i));P z=xz*g;
+  P cell=floor(z);float a=pow(hash(cell+3.23),21.);
+  float r=length(fract(z)-.166-.668*P(hash(cell+3.2),hash(cell+54.)))/g;
+  float w=.00033+.0004*a+.32/res;
+  sky+=mix(V(.55,.73,1.),V(1.,.83,.58),hash(cell))*(exp(-sq(r/w)*1.65)+.046*exp(-r/w))*(i==0?1.63:i==1?.52:.103)*a;
+ }
+ return sky;
+}
