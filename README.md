@@ -4,9 +4,9 @@
 
 Film Forge 是一个用代码拍短片的 Codex Skill。你可以沿着同一条航线，把湖边的秋林换成初春，也可以挪动山崖，重新拍第 15 秒。
 
-[![《山湖初醒》动态预览。左侧是等高线到雪山的造景过程，中间是贴崖飞行与日落，右侧是雪脊、沙丘、海浪和秋林。](media/first-light.webp)](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/First-Light-60fps.mp4)
+[![《山湖初醒》动态预览。左侧是等高线到雪山的造景过程，中间是贴崖飞行与日落，右侧是雪脊、沙丘、海浪和秋林。](media/first-light.webp)](WATCH.md)
 
-**[▶ 看《山湖初醒》全片 · 30 秒](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/First-Light-60fps.mp4)**　·　[下载 Skill](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/film-forge.zip)　·　[安装](#安装)　·　[试拍](#试拍)　·　[下载 60 fps 原片](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/First-Light-60fps.mp4)
+**[▶ 看《山湖初醒》全片 · 30 秒](WATCH.md)**　·　[下载 Skill](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/film-forge.zip)　·　[安装](#安装)　·　[试拍](#试拍)　·　[下载 60 fps 原片](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/First-Light-60fps.mp4)
 
 戴耳机听第 15 秒。镜头掠过右岸，风声跟着转向。你可以分别打开[相机轨迹](skills/film-forge/assets/first-light/camera.msl)、[地形](skills/film-forge/assets/first-light/alpine.metal)和[声音脚本](skills/film-forge/assets/first-light/audio/score.py)，看看这个弯是怎么拐出来的。
 

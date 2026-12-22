@@ -4,9 +4,9 @@
 
 Film Forge is a Codex skill for making short films with code. Fly the same route in autumn and early spring, or move the cliff closer to the camera and reshoot the turn at 00:15.
 
-[![First Light in motion. The left panel builds the mountain from contours, the middle follows the cliff flight into sunset, and the right cuts between snow, dunes, waves and autumn trees.](media/first-light.webp)](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/First-Light-60fps.mp4)
+[![First Light in motion. The left panel builds the mountain from contours, the middle follows the cliff flight into sunset, and the right cuts between snow, dunes, waves and autumn trees.](media/first-light.webp)](WATCH.md)
 
-**[▶ Watch First Light · 30 seconds](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/First-Light-60fps.mp4)** · [Download the skill](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/film-forge.zip) · [Install](#install) · [Try a shot](#try-a-shot) · [Full-quality MP4](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/First-Light-60fps.mp4)
+**[▶ Watch First Light · 30 seconds](WATCH.md)** · [Download the skill](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/film-forge.zip) · [Install](#install) · [Try a shot](#try-a-shot) · [Full-quality MP4](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/First-Light-60fps.mp4)
 
 Listen on headphones as the cliff rushes past on the right. The wind turns with the camera. Follow the shot through the [flight path](skills/film-forge/assets/first-light/camera.msl), [terrain](skills/film-forge/assets/first-light/alpine.metal) and [sound design](skills/film-forge/assets/first-light/audio/score.py).
 
