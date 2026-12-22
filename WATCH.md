@@ -1,10 +1,10 @@
 # 山湖初醒 · First Light
 
-[返回中文主页](README.md)　·　[English](README.en.md)　·　[完整版 MP4](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/First-Light-60fps.mp4)　·　[下载 Skill](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/film-forge.zip)
+[返回中文主页](README.md)　·　[English](README.en.md)　·　[发行页 · Release](https://github.com/kken123kk123-spec/film-forge/releases/tag/v1.3.0)　·　[下载 Skill](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/film-forge.zip)
 
-[![第一束光，贴崖飞行与湖岸](media/first-light.webp)](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/First-Light-60fps.mp4)
+https://github.com/user-attachments/assets/d24c6ef6-e520-4a45-b04c-219641e51c73
 
-*30 s · 4∶5 · Stereo*　网页预览为 30 fps，下载版保留 60 fps。
+*30 s · 4∶5 · Stereo*　[直接打开视频](https://github.com/user-attachments/assets/d24c6ef6-e520-4a45-b04c-219641e51c73) · 网页预览 30 fps，原片 60 fps。
 
 ## 第 15 秒怎么拍
 

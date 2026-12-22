@@ -6,7 +6,14 @@ Film Forge 是一个用代码拍短片的 Codex Skill。你可以沿着同一条
 
 [![《山湖初醒》动态预览。左侧是等高线到雪山的造景过程，中间是贴崖飞行与日落，右侧是雪脊、沙丘、海浪和秋林。](media/first-light.webp)](WATCH.md)
 
-**[▶ 看《山湖初醒》全片 · 30 秒](WATCH.md)**　·　[下载 Skill](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/film-forge.zip)　·　[安装](#安装)　·　[试拍](#试拍)　·　[下载 60 fps 原片](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/First-Light-60fps.mp4)
+**[▶ 看《山湖初醒》全片 · 30 秒](WATCH.md)**　·　[下载 Skill](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/film-forge.zip)　·　[安装](#安装)　·　[试拍](#试拍)　·　[版本与下载](https://github.com/kken123kk123-spec/film-forge/releases/tag/v1.3.0)
+
+<details>
+<summary>在本页展开 30 秒有声视频</summary>
+
+https://github.com/user-attachments/assets/d24c6ef6-e520-4a45-b04c-219641e51c73
+
+</details>
 
 戴耳机听第 15 秒。镜头掠过右岸，风声跟着转向。你可以分别打开[相机轨迹](skills/film-forge/assets/first-light/camera.msl)、[地形](skills/film-forge/assets/first-light/alpine.metal)和[声音脚本](skills/film-forge/assets/first-light/audio/score.py)，看看这个弯是怎么拐出来的。
 
@@ -42,7 +49,7 @@ $film-forge 复制《山湖初醒》到新工程，先出 12 帧预览。再沿�
 
 ![上排是秋天，下排是初春。依次比较越崖、俯视湖岸、晨光中的山谷。](media/season.jpg)
 
-上排是秋天，下排是初春。想手动复现，在副本的 [look.json](skills/film-forge/assets/first-light/look.json) 里把 `snowline` 改为 `1.01`，`gold_bias` 改为 `-0.26`，再设定 `mist = 0.41`、`lake_wind = 0.5`、`cloud_drift = 0.01`。完整范围见[换季说明](skills/film-forge/references/first-light.md)。
+上排是秋天，下排是初春。想手动复现，在工程副本的 [look.json](skills/film-forge/assets/first-light/look.json) 里把 `snowline` 改为 `1.01`，`gold_bias` 改为 `-0.26`，再设定 `mist = 0.41`、`lake_wind = 0.5`、`cloud_drift = 0.01`。完整范围见[换季说明](skills/film-forge/references/first-light.md)。
 
 **用 Windows、Linux 或 Intel Mac**，可以从方膜动画开始。静帧需要 Python 3.10+、NumPy 和 Pillow，视频再加支持 libx264 的 FFmpeg。
 

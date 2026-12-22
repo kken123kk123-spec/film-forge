@@ -6,16 +6,24 @@ Film Forge is a Codex skill for making short films with code. Fly the same route
 
 [![First Light in motion. The left panel builds the mountain from contours, the middle follows the cliff flight into sunset, and the right cuts between snow, dunes, waves and autumn trees.](media/first-light.webp)](WATCH.md)
 
-**[▶ Watch First Light · 30 seconds](WATCH.md)** · [Download the skill](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/film-forge.zip) · [Install](#install) · [Try a shot](#try-a-shot) · [Full-quality MP4](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/First-Light-60fps.mp4)
+**[▶ Watch First Light · 30 seconds](WATCH.md)** · [Download the skill](https://github.com/kken123kk123-spec/film-forge/releases/download/v1.3.0/film-forge.zip) · [Install](#install) · [Try a shot](#try-a-shot) · [Release](https://github.com/kken123kk123-spec/film-forge/releases/tag/v1.3.0)
+
+<details>
+<summary>Play the 30-second film with sound</summary>
+
+https://github.com/user-attachments/assets/d24c6ef6-e520-4a45-b04c-219641e51c73
+
+</details>
 
 Listen on headphones as the cliff rushes past on the right. The wind turns with the camera. Follow the shot through the [flight path](skills/film-forge/assets/first-light/camera.msl), [terrain](skills/film-forge/assets/first-light/alpine.metal) and [sound design](skills/film-forge/assets/first-light/audio/score.py).
 
 ## Install
 
-Paste this into Codex to install the [skill folder](skills/film-forge/). Rendering dependencies depend on the scene.
+Paste this into Codex to install the [skill folder](skills/film-forge/). Then install the dependencies for the scene you want to render.
 
 ```text
-$skill-installer Install Film Forge from https://github.com/kken123kk123-spec/film-forge/tree/v1.3.0/skills/film-forge. If the skill is already installed, preserve my local changes first.
+$skill-installer Install Film Forge from https://github.com/kken123kk123-spec/film-forge/tree/v1.3.0/skills/film-forge
+If the skill is already installed, preserve my local changes first.
 ```
 
 <details>
@@ -42,7 +50,7 @@ $film-forge Copy First Light into a new project and show me 12 preview frames. F
 
 ![Autumn above and early spring below, with matching views over the cliff, along the lakeshore and into the valley at dawn.](media/season.jpg)
 
-The top row shows autumn, the bottom row early spring. To try it yourself, set `snowline` to `1.01` and `gold_bias` to `-0.26` in your copy of [look.json](skills/film-forge/assets/first-light/look.json). The [scene guide](skills/film-forge/references/first-light.md) covers wind and mist.
+Autumn is on top and early spring is below. To try it yourself, set `snowline` to `1.01` and `gold_bias` to `-0.26` in your copy of [look.json](skills/film-forge/assets/first-light/look.json). The [scene guide](skills/film-forge/references/first-light.md) covers wind and mist.
 
 **Windows, Linux or Intel Mac** · Start with the vibrating square membrane. A still needs Python 3.10+, NumPy and Pillow. MP4 export also needs FFmpeg with libx264.
 
